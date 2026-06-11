@@ -1,0 +1,14 @@
+[user]
+    name = {{ .name }}
+    email = {{ .email }}
+[core]
+    autocrlf = input
+    excludesfile = ~/.gitignore_global
+[color]
+    ui = auto
+[init]
+    defaultBranch = main
+{{ if .work }}
+[includeIf "gitdir:~/code/edf/"]
+    path = ~/.gitconfig-edf
+{{ end }}

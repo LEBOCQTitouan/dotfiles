@@ -1,0 +1,7 @@
+# SSH client config (managed by chezmoi). Keys are NEVER managed here.
+# Machine-local includes (e.g. Conductor) live in ~/.ssh/conductor_config, unmanaged.
+
+{{ if .work -}}
+# Work (EDF) hosts. Populate when v2 work support lands.
+# Use {{ `{{ onepasswordRead "op://vault/item/field" }}` }} for any secret values.
+{{ end -}}
