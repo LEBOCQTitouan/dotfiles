@@ -4,5 +4,13 @@ PLUG="$HOMEBREW_PREFIX/share"
 PLUG="/usr/share"
 {{ end -}}
 fpath+="$PLUG/zsh-completions"
+# fzf-tab: replaces the completion menu with fzf. MUST load after compinit (20)
+# and before autosuggestions + syntax-highlighting. Absent on Linux/apt -> skipped.
+if [[ -r "$PLUG/fzf-tab/fzf-tab.zsh" ]]; then
+  source "$PLUG/fzf-tab/fzf-tab.zsh"
+  zstyle ':completion:*' menu no                       # fzf-tab supersedes zsh's menu
+  zstyle ':fzf-tab:complete:cd:*' fzf-preview \
+    'eza -1 --color=always --icons=auto $realpath 2>/dev/null || ls -1 $realpath'
+fi
 source "$PLUG/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$PLUG/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
