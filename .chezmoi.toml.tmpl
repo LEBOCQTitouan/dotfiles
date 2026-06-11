@@ -1,0 +1,8 @@
+{{- $work := promptBoolOnce . "work" "Is this a work machine (EDF)" -}}
+{{- $email := promptStringOnce . "email" "Git email" "lebocq.titouan@gmail.com" -}}
+[data]
+    work = {{ $work }}
+    email = {{ $email | quote }}
+    name = "titouanlebocq"
+[onepassword]
+    prompt = true

@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = "Stop"
+$packages = @(
+    "Starship.Starship",
+    "junegunn.fzf",
+    "BurntSushi.ripgrep.MSVC",
+    "sharkdp.fd",
+    "Neovim.Neovim",
+    "Git.Git",
+    "AgileBits.1Password.CLI"
+)
+foreach ($p in $packages) {
+    winget install --accept-source-agreements --accept-package-agreements --silent --id $p
+}
+{{ end -}}

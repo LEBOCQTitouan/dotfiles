@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+{{ if ne .chezmoi.os "windows" -}}
+# Warm the completion cache so the first interactive shell is fast.
+zsh -ic 'autoload -Uz compinit && compinit' >/dev/null 2>&1 || true
+
+# Hint to make zsh the login shell if it is not already.
+case "${SHELL:-}" in
+  */zsh) ;;
+  *) printf '\n[dotfiles] zsh is not your login shell. Run: chsh -s "$(command -v zsh)"\n' ;;
+esac
+{{ end -}}

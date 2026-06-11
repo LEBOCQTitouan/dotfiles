@@ -1,0 +1,5 @@
+export EDITOR=nvim VISUAL=nvim
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+{{ if .work }}# EDF proxy/cert env lands here in v2{{ end }}

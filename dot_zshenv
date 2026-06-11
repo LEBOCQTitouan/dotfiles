@@ -1,0 +1,3 @@
+# Rust build acceleration (sccache)
+export RUSTC_WRAPPER=sccache
+export SCCACHE_CACHE_SIZE=20G

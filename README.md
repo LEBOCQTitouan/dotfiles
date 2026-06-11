@@ -1,0 +1,64 @@
+# dotfiles
+
+Single [chezmoi](https://www.chezmoi.io)-managed dotfiles repo. Portable across
+macOS (Apple Silicon, primary), Linux, WSL2, and native Windows. No frameworks,
+minimal dependencies, machine divergence via templates, secrets via 1Password.
+
+## Bootstrap a new machine
+
+```sh
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply LEBOCQTitouan
+```
+
+This installs chezmoi, clones this repo, prompts for machine data (`work`,
+`email`), installs packages via `run_once_before_*`, applies the config, and warms
+the completion cache via `run_once_after_*`.
+
+On macOS the package step uses Homebrew; on Debian/Ubuntu it uses `apt`; on Windows
+it uses `winget` (PowerShell layer).
+
+## Repo map
+
+| Source | Target | Notes |
+| --- | --- | --- |
+| `dot_zshenv` | `~/.zshenv` | sccache env (non-interactive too) |
+| `dot_zprofile.tmpl` | `~/.zprofile` | brew shellenv, macOS only |
+| `dot_zshrc` | `~/.zshrc` | sources `~/.config/zsh/*.zsh` |
+| `dot_config/zsh/` | `~/.config/zsh/` | numbered modules `00`–`70` |
+| `dot_config/starship.toml` | `~/.config/starship.toml` | prompt |
+| `dot_config/tmux/` | `~/.config/tmux/` | 4 conf files, macOS guarded in-file |
+| `dot_config/nvim/` | `~/.config/nvim/` | LazyVim tree |
+| `dot_config/gh/config.yml` | `~/.config/gh/config.yml` | **never** `hosts.yml` (tokens) |
+| `dot_gitconfig.tmpl` | `~/.gitconfig` | name/email templated; work includeIf |
+| `dot_gitignore_global` | `~/.gitignore_global` | global excludes |
+| `private_dot_ssh/config.tmpl` | `~/.ssh/config` | **not applied in v1** (ignored); kept for v2 work-host hook; keys never managed |
+| `windows/` | Windows paths | PowerShell profile; ignored off Windows |
+
+## Local, unmanaged overrides
+
+`~/.config/zsh/90-local.zsh` is **not managed** by chezmoi (listed in
+`.chezmoiignore`). The `*.zsh` glob in `~/.zshrc` sources it automatically if present.
+Put machine-specific, secret, or experimental shell config there — it will never be
+committed to this repo.
+
+## Secrets (1Password)
+
+`[onepassword] prompt = true` is configured but **unused in v1** (no secret reads).
+When a template needs a secret, use `{{ onepasswordRead "op://vault/item/field" }}`
+and ensure `op` CLI is installed and `op signin` has run before `chezmoi apply`.
+
+## Work machines
+
+`chezmoi init` prompts `Is this a work machine (EDF)`. When `work=true`,
+`dot_gitconfig.tmpl` renders an `includeIf` for `~/code/edf/` and
+`private_dot_ssh/config.tmpl` renders work hosts. EDF proxy/cert automation is v2 —
+the `work` flag is only a hook in v1.
+
+## Day-to-day
+
+```sh
+chezmoi edit ~/.zshrc      # edit source, not target
+chezmoi diff               # preview pending changes
+chezmoi apply              # apply (idempotent)
+chezmoi update             # git pull + apply
+```

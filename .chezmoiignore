@@ -1,0 +1,17 @@
+{{ if ne .chezmoi.os "windows" }}
+windows/**
+{{ end }}
+{{ if eq .chezmoi.os "windows" }}
+.zshenv
+.zprofile
+.zshrc
+.config/zsh/**
+{{ end }}
+.config/zsh/90-local.zsh
+README.md
+docs/**
+.gitkeep
+# SSH config is unmanaged in v1: on Conductor machines ~/.ssh/config is owned by
+# Conductor (Include conductor_config). The private_dot_ssh template is kept for
+# the v2 work-host hook; drop this ignore once work hosts are real on a non-Conductor box.
+.ssh/config
