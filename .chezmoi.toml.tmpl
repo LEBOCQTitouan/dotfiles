@@ -1,8 +1,15 @@
 {{- $work := promptBoolOnce . "work" "Is this a work machine (EDF)" -}}
 {{- $email := promptStringOnce . "email" "Git email" "lebocq.titouan@gmail.com" -}}
+{{- $sign := promptBoolOnce . "sign" "Enable 1Password SSH commit signing" true -}}
+{{- $signingkey := "" -}}
+{{- if $sign -}}
+{{-   $signingkey = promptStringOnce . "signingkey" "SSH signing public key (ssh-ed25519 AAAA...)" "" -}}
+{{- end -}}
 [data]
     work = {{ $work }}
     email = {{ $email | quote }}
     name = "titouanlebocq"
+    sign = {{ $sign }}
+    signingkey = {{ $signingkey | quote }}
 [onepassword]
     prompt = true

@@ -2,11 +2,11 @@
 set -eu
 {{ if eq .chezmoi.os "darwin" -}}
 command -v brew >/dev/null || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-brew install starship fzf zoxide ripgrep fd direnv tmux neovim zsh-autosuggestions zsh-syntax-highlighting zsh-completions 1password-cli
+brew install starship fzf zoxide ripgrep fd direnv tmux neovim git-delta zsh-autosuggestions zsh-syntax-highlighting zsh-completions 1password-cli
 {{ else if eq .chezmoi.os "linux" -}}
 if command -v apt-get >/dev/null; then
   sudo apt-get update
-  sudo apt-get install -y zsh fzf zoxide ripgrep fd-find direnv tmux neovim zsh-autosuggestions zsh-syntax-highlighting curl
+  sudo apt-get install -y zsh fzf zoxide ripgrep fd-find direnv tmux neovim git-delta zsh-autosuggestions zsh-syntax-highlighting curl
   command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
 fi
 {{ end -}}

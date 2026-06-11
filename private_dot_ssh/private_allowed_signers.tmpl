@@ -1,0 +1,4 @@
+{{- if and .sign .signingkey -}}
+# git ssh signing allowed signers (managed by chezmoi). Public keys only.
+{{ .email }} {{ .signingkey }}
+{{ end -}}
