@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+{{ if ne .chezmoi.os "windows" -}}
+# Warm Neovim so the first interactive launch is already provisioned. Best-effort:
+# every step is allowed to fail; anything missing is completed on first real launch.
+command -v nvim >/dev/null || exit 0
+
+# 1) Plugins — restore the exact lazy-lock.json pins (reproducible; keeps `chezmoi
+#    status` empty, unlike `sync` which would advance the lock).
+nvim --headless "+Lazy! restore" +qa >/dev/null 2>&1 || true
+# 2) Treesitter parsers for the enabled languages.
+nvim --headless "+TSUpdateSync" +qa >/dev/null 2>&1 || true
+# 3) Mason linters/formatters/DAP for the enabled extras: visit each filetype headlessly
+#    to trigger LazyVim's installs, then wait for the async Mason jobs to land. (LSP
+#    servers install on first real-file open — LazyVim's on-demand default.)
+nvim --headless \
+  +"lua for _,ft in ipairs({'rust','python','typescriptreact','json','yaml','dockerfile','terraform','sql','java','markdown','lua','sh','css','html'}) do vim.cmd('enew'); vim.bo.filetype=ft end" \
+  "+sleep 120" +qa >/dev/null 2>&1 || true
+{{ end -}}

@@ -2,7 +2,15 @@
 set -eu
 {{ if eq .chezmoi.os "darwin" -}}
 command -v brew >/dev/null || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Fresh Apple Silicon installs brew to /opt/homebrew, which is not yet on PATH this run.
+command -v brew >/dev/null || eval "$(/opt/homebrew/bin/brew shellenv)"
 brew bundle --file="{{ .chezmoi.sourceDir }}/Brewfile"
+# Rust toolchain for rustaceanvim/crates.nvim. rustup (from the Brewfile) is keg-only —
+# expose it for this run, then set the default toolchain + components.
+RUSTUP_BIN="$(brew --prefix rustup)/bin"
+export PATH="$RUSTUP_BIN:$PATH"
+rustup default stable
+rustup component add rust-analyzer clippy
 {{ else if eq .chezmoi.os "linux" -}}
 if command -v apt-get >/dev/null; then
   sudo apt-get update
@@ -11,15 +19,47 @@ if command -v apt-get >/dev/null; then
   sudo apt-get install -y zsh tmux fzf zoxide eza bat neovim curl
   command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
 {{ else if eq .profile "server-dev" -}}
-  # server-dev: full dev shell minus atuin sync / 1Password / GUI.
-  sudo apt-get install -y zsh fzf zoxide ripgrep fd-find direnv tmux neovim git-delta zsh-autosuggestions zsh-syntax-highlighting curl eza bat
+  # server-dev: full dev shell, but NO language toolchains / LSP and no atuin sync
+  # (headless spec non-goal). Neovim is full LazyVim; LSP/treesitter build deps are
+  # intentionally omitted — install them per-project if you actually need them.
+  sudo apt-get install -y git zsh fzf zoxide ripgrep fd-find direnv tmux neovim git-delta zsh-autosuggestions zsh-syntax-highlighting curl eza bat
   command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
 {{ else -}}
-  # desktop (Linux): full set incl. atuin shell-history sync.
-  # fzf-tab: not packaged on apt -> runtime guard skips it.
-  sudo apt-get install -y zsh fzf zoxide ripgrep fd-find direnv tmux neovim git-delta zsh-autosuggestions zsh-syntax-highlighting curl eza bat
+  # desktop (Linux): full workstation incl. Neovim build/runtime toolchains + atuin.
+  # Core CLI + Neovim build/runtime deps: git, C toolchain (treesitter), node, JDK.
+  sudo apt-get install -y git build-essential zsh fzf zoxide ripgrep fd-find direnv tmux neovim git-delta zsh-autosuggestions zsh-syntax-highlighting curl eza bat nodejs npm default-jdk
   command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
+  # gh — not in default apt repos (needs GitHub's apt source); best-effort, not nvim-critical.
+  command -v gh >/dev/null || sudo apt-get install -y gh 2>/dev/null || true
+  # atuin: not packaged on apt. fzf-tab: not packaged on apt -> runtime guard skips it.
   command -v atuin >/dev/null || curl -sS https://setup.atuin.sh | sh
+  # tree-sitter CLI — required by nvim-treesitter (main) to build parsers; not in apt.
+  command -v tree-sitter >/dev/null || npm install -g tree-sitter-cli 2>/dev/null || sudo npm install -g tree-sitter-cli 2>/dev/null || true
+  # rustup (+ rust-analyzer, clippy) — not in apt.
+  if ! command -v rustup >/dev/null; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  fi
+  # shellcheck source=/dev/null
+  . "$HOME/.cargo/env"
+  rustup component add rust-analyzer clippy
+  # lazygit — not in default apt repos; fetch the latest release tarball.
+  if ! command -v lazygit >/dev/null; then
+    LG_VER=$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -o '"tag_name": *"v[^"]*"' | head -1 | sed 's/.*"v\([^"]*\)".*/\1/')
+    curl -fsSL "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LG_VER}_Linux_x86_64.tar.gz" -o /tmp/lazygit.tar.gz
+    tar -xzf /tmp/lazygit.tar.gz -C /tmp lazygit
+    mkdir -p "$HOME/.local/bin"
+    install /tmp/lazygit "$HOME/.local/bin/lazygit"
+    rm -f /tmp/lazygit /tmp/lazygit.tar.gz
+  fi
+  # JetBrainsMono Nerd Font — for icon glyphs (no tofu).
+  FONT_DIR="$HOME/.local/share/fonts"
+  if [ ! -e "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
+    mkdir -p "$FONT_DIR"
+    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz -o /tmp/JetBrainsMono.tar.xz
+    tar -xJf /tmp/JetBrainsMono.tar.xz -C "$FONT_DIR"
+    rm -f /tmp/JetBrainsMono.tar.xz
+    command -v fc-cache >/dev/null && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
+  fi
 {{ end -}}
 fi
 {{ end -}}

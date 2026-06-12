@@ -29,9 +29,22 @@ brew "neovim"
 # git / history
 brew "git-delta"
 brew "atuin"
+brew "lazygit"
+brew "gh"
+
+# nvim toolchain (LSP/treesitter prerequisites: node, rust, parser CLI)
+brew "node"
+brew "rustup"
+brew "tree-sitter"
 
 # secrets
 cask "1password-cli"
 
-# fonts (Nerd Font for starship/eza/fzf-tab glyphs)
+# JDK for the nvim java language server (jdtls); temurin puts `java` on PATH
+cask "temurin"
+
+# fonts (Nerd Font for starship/eza/fzf-tab glyphs + nvim icons)
 cask "font-jetbrains-mono-nerd-font"
+
+# desktop apps (GUI; macOS-only — Linux install is manual, see docs)
+cask "ghostty"

@@ -79,6 +79,14 @@ jobs:
           done
           exit "$rc"
 
+      - name: Stylua check (nvim lua, enforces dot_config/nvim/stylua.toml)
+        # .lua source files are literal (no chezmoi attrs), so they format in
+        # place; stylua finds stylua.toml by searching up from each file.
+        uses: JohnnyMorganz/stylua-action@v4
+        with:
+          version: 2.5.2
+          args: --check dot_config/nvim
+
   bootstrap:
     runs-on: ubuntu-latest
     env:
