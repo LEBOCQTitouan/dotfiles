@@ -11,9 +11,24 @@
 [interactive]
     diffFilter = delta --color-only
 [delta]
+    # TODO(Spec 3): gate this whole block on the `delta` data bool once Spec 3 lands.
     navigate = true
     line-numbers = true
     side-by-side = false
+    # Catppuccin Mocha
+    minus-style                   = syntax "#37273b"
+    minus-emph-style              = syntax "#53394c"
+    plus-style                    = syntax "#2c3438"
+    plus-emph-style               = syntax "#404f4a"
+    line-numbers-minus-style      = "#f38ba8"
+    line-numbers-plus-style       = "#a6e3a1"
+    line-numbers-zero-style       = "#6c7086"
+    line-numbers-left-style       = "#6c7086"
+    line-numbers-right-style      = "#6c7086"
+    file-style                    = "#cdd6f4"
+    file-decoration-style         = ul "#cdd6f4"
+    hunk-header-decoration-style  = box ul "#45475a"
+    hunk-header-line-number-style = bold "#a6adc8"
 [merge]
     conflictstyle = zdiff3
 [diff]
