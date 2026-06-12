@@ -311,7 +311,7 @@ Replace it with:
 
 ```gitconfig
 [delta]
-    # TODO(Spec 3): wrap this block in `{{`{{ if (get . "delta") }}`}}` once the delta bool lands.
+    # TODO(Spec 3): gate this whole block on the `delta` data bool once Spec 3 lands.
     navigate = true
     line-numbers = true
     side-by-side = false
@@ -326,12 +326,12 @@ Replace it with:
     line-numbers-left-style       = "#6c7086"
     line-numbers-right-style      = "#6c7086"
     file-style                    = "#cdd6f4"
-    file-decoration-style         = "#cdd6f4"
+    file-decoration-style         = ul "#cdd6f4"
     hunk-header-decoration-style  = box ul "#45475a"
     hunk-header-line-number-style = bold "#a6adc8"
 ```
 
-> The `{{`…`}}` in the TODO is written literally so chezmoi renders it as plain text, not a template action — keep the backtick-escaping exactly as shown.
+> The TODO is brace-free on purpose — putting a literal `{{ if … }}` in a `.tmpl` would force Go-template escaping (`{{ "{{" }}`) for no benefit and risk a render error. A plain-English retrofit note conveys the same intent safely.
 
 - [ ] **Step 2: Render check (template still parses; Mocha hexes present)**
 
