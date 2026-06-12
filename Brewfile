@@ -35,3 +35,6 @@ cask "1password-cli"
 
 # fonts (Nerd Font for starship/eza/fzf-tab glyphs)
 cask "font-jetbrains-mono-nerd-font"
+
+# desktop apps (GUI; macOS-only — Linux install is manual, see docs)
+cask "ghostty"
