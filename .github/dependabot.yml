@@ -1,0 +1,11 @@
+# Keep GitHub Actions pins current. This is the only Dependabot-supported
+# surface in the repo: the Brewfile (Homebrew) and nvim lazy-lock.json (LazyVim)
+# have no Dependabot ecosystem and are updated manually (brew bundle / :Lazy update).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci

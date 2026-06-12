@@ -17,6 +17,22 @@ the completion cache via `run_once_after_*`.
 On macOS the package step uses Homebrew; on Debian/Ubuntu it uses `apt`; on Windows
 it uses `winget` (PowerShell layer).
 
+## macOS packages (Brewfile)
+
+The macOS toolset lives in the root [`Brewfile`](Brewfile) — the single source of
+truth, applied by `brew bundle` from the darwin branch of
+`run_once_before_10-install-packages.sh.tmpl`. Add or remove a macOS package by
+editing the `Brewfile`, not the bootstrap script. (`Brewfile` is in
+`.chezmoiignore` — it is build input, like `docs/`, never written to `~`.) The
+Linux/apt list stays inline in that script; `brew bundle` is Homebrew-only.
+
+The bootstrap never runs `brew bundle cleanup` — it would uninstall anything not
+listed and cascade autoremoves. To prune to exactly the `Brewfile` manually:
+
+```sh
+brew bundle cleanup --file="$(chezmoi source-path)/Brewfile"
+```
+
 ## Repo map
 
 | Source | Target | Notes |

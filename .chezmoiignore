@@ -6,10 +6,16 @@ windows/**
 .zprofile
 .zshrc
 .config/zsh/**
+.config/ghostty/**
 {{ end }}
+# Ghostty (.config/ghostty) is a GUI terminal — desktop-only. It is excluded on
+# Windows above. The off-desktop gate (profile != "desktop") is deferred until
+# Spec 3's `profile` var lands; until then OS-gating alone is harmless because
+# headless hosts won't have Ghostty installed.
 .config/zsh/90-local.zsh
 README.md
 docs/**
+Brewfile
 .gitkeep
 # SSH config is unmanaged in v1: on Conductor machines ~/.ssh/config is owned by
 # Conductor (Include conductor_config). The private_dot_ssh template is kept for

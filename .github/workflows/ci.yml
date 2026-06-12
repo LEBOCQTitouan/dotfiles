@@ -1,0 +1,179 @@
+name: ci
+
+# Proves the new-machine chezmoi bootstrap still works on every push and PR.
+# Two jobs run in parallel:
+#   lint      -- fast template + shell syntax checks (no apply, ~30s)
+#   bootstrap -- full `chezmoi init --apply` end-to-end in a clean Ubuntu runner
+#
+# Key constraint: .chezmoi.toml.tmpl uses promptBoolOnce / promptStringOnce.
+# The *Once helpers read their answer from existing config data and have no
+# feedable --promptBool / --promptString flag, so CI must pre-seed
+# ~/.config/chezmoi/chezmoi.toml with a [data] table BEFORE `chezmoi init` --
+# the only non-interactive path. The seed also sets sign=false / signingkey=""
+# so the workflow stays prompt-free once the git-signing spec adds those prompts
+# (a machine without 1Password runs unsigned, per that spec).
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI_EMAIL: ci@example.com
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        run: |
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      - name: Pre-seed chezmoi data (render templates non-interactively)
+        run: |
+          mkdir -p "$HOME/.config/chezmoi"
+          cat > "$HOME/.config/chezmoi/chezmoi.toml" <<EOF
+          [data]
+              work = false
+              email = "${CI_EMAIL}"
+              name = "titouanlebocq"
+              sign = false
+              signingkey = ""
+          EOF
+
+      - name: Render every .tmpl (catch template syntax errors without apply)
+        run: |
+          # --init exposes promptBoolOnce/promptStringOnce (only defined in init
+          # context); the pre-seeded [data] keeps them from prompting.
+          rc=0
+          while IFS= read -r f; do
+            if ! chezmoi execute-template --init < "$f" > /dev/null; then
+              echo "::error file=$f::template failed to render"
+              rc=1
+            fi
+          done < <(find . -path ./.git -prune -o -name '*.tmpl' -print)
+          exit "$rc"
+
+      - name: Shellcheck rendered run_once_*.sh scripts
+        run: |
+          # SC2016 excluded: the post-setup hint prints a literal `chsh -s
+          # "$(command -v zsh)"` for the user to run; non-expansion is intended,
+          # and the .tmpl source is out of this workflow's scope to annotate.
+          rc=0
+          for f in run_once_*.sh.tmpl; do
+            rendered="$(mktemp)"
+            chezmoi execute-template --init < "$f" > "$rendered"
+            if ! shellcheck --exclude=SC2016 "$rendered"; then
+              echo "::error file=$f::shellcheck failed on rendered script"
+              rc=1
+            fi
+          done
+          exit "$rc"
+
+      - name: Stylua check (nvim lua, enforces dot_config/nvim/stylua.toml)
+        # .lua source files are literal (no chezmoi attrs), so they format in
+        # place; stylua finds stylua.toml by searching up from each file.
+        uses: JohnnyMorganz/stylua-action@v4
+        with:
+          version: 2.5.2
+          args: --check dot_config/nvim
+
+  bootstrap:
+    runs-on: ubuntu-latest
+    env:
+      SRC: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        run: |
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Pre-seed chezmoi config (promptOnce cannot be fed via flags)
+        run: |
+          mkdir -p "$HOME/.config/chezmoi"
+          cat > "$HOME/.config/chezmoi/chezmoi.toml" <<EOF
+          [data]
+              work = false
+              email = "${CI_EMAIL}"
+              name = "titouanlebocq"
+              sign = false
+              signingkey = ""
+          EOF
+
+      - name: chezmoi init --apply (full bootstrap, runs run_once_* scripts)
+        run: chezmoi init --apply --source="$SRC" --verbose
+
+      - name: Idempotent (second apply makes no changes)
+        run: |
+          chezmoi apply --source="$SRC"
+          status="$(chezmoi status --source="$SRC")"
+          if [ -n "$status" ]; then
+            echo "::error::chezmoi is not idempotent; pending changes:"
+            printf '%s\n' "$status"
+            exit 1
+          fi
+          echo "idempotent: clean status after re-apply"
+
+      - name: Managed files exist with expected content
+        run: |
+          set -e
+          test -f "$HOME/.zshrc"
+          grep -q 'for f in ~/.config/zsh/\*.zsh' "$HOME/.zshrc"
+
+          test -f "$HOME/.gitconfig"
+          grep -qx "    email = ${CI_EMAIL}" "$HOME/.gitconfig"
+          grep -qx "    name = titouanlebocq" "$HOME/.gitconfig"
+
+          test -f "$HOME/.config/zsh/40-aliases.zsh"
+          grep -q "alias cargot=" "$HOME/.config/zsh/40-aliases.zsh"
+
+          test -f "$HOME/.config/starship.toml"
+          grep -q "add_newline" "$HOME/.config/starship.toml"
+
+          test -f "$HOME/.config/tmux/tmux.conf"
+          grep -q "default-terminal" "$HOME/.config/tmux/tmux.conf"
+          echo "managed files present with expected content"
+
+      - name: gh config is config.yml, never hosts.yml
+        run: |
+          test -f "$HOME/.config/gh/config.yml"
+          grep -q "git_protocol: https" "$HOME/.config/gh/config.yml"
+          if [ -e "$HOME/.config/gh/hosts.yml" ]; then
+            echo "::error::hosts.yml (auth tokens) must never be managed by chezmoi"
+            exit 1
+          fi
+          echo "gh config.yml present; no hosts.yml"
+
+      - name: work=false renders no gitconfig includeIf
+        run: |
+          if grep -q 'includeIf' "$HOME/.gitconfig"; then
+            echo "::error::work=false but gitconfig contains an includeIf"
+            exit 1
+          fi
+          echo "work=false: no includeIf"
+
+      - name: sccache env present in non-interactive zsh
+        run: |
+          val="$(zsh -c 'echo $RUSTC_WRAPPER')"
+          if [ "$val" != "sccache" ]; then
+            echo "::error::RUSTC_WRAPPER=$val, expected sccache"
+            exit 1
+          fi
+          echo "sccache env present non-interactively"
+
+      - name: Interactive shell loads cleanly
+        run: |
+          out="$(zsh -ic 'echo BOOTSTRAP_OK')"
+          printf '%s\n' "$out" | grep -qx BOOTSTRAP_OK
+          echo "interactive zsh loads cleanly"
