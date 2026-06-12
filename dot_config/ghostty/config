@@ -1,0 +1,26 @@
+# Ghostty terminal config — managed by chezmoi (source: dot_config/ghostty/config).
+# Plain file (not a template): Ghostty ignores keys that don't apply to the running
+# platform, so one file serves macOS + Linux. Windows is excluded via .chezmoiignore.
+#
+# Division of labor: Ghostty owns window/font/theme/padding/OS-window shortcuts.
+# tmux owns sessions/windows/panes/copy-mode. Do NOT bind splits/panes here — they
+# would collide with the tmux prefix workflow (see dot_config/tmux/*.conf).
+
+theme = catppuccin-mocha                 # built-in theme; ties to the Spec 1 ANSI palette
+font-family = "JetBrainsMono Nerd Font"
+font-size = 13                           # tune to taste
+font-feature = calt, liga                # ligatures on
+
+window-padding-x = 8
+window-padding-y = 6
+window-padding-balance = true
+mouse-hide-while-typing = true
+cursor-style = block
+cursor-style-blink = false
+
+shell-integration = zsh
+shell-integration-features = cursor,sudo,title
+
+# macOS-only keys (silently ignored elsewhere)
+macos-option-as-alt = true               # make Alt-keybindings work
+macos-titlebar-style = transparent
