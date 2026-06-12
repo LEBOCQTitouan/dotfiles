@@ -7,6 +7,7 @@
 [core]
     autocrlf = input
     excludesfile = ~/.gitignore_global
+{{- if .delta }}
     pager = delta
 [interactive]
     diffFilter = delta --color-only
@@ -14,6 +15,7 @@
     navigate = true
     line-numbers = true
     side-by-side = false
+{{- end }}
 [merge]
     conflictstyle = zdiff3
 [diff]

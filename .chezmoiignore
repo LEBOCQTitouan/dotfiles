@@ -12,6 +12,13 @@ README.md
 docs/**
 Brewfile
 .gitkeep
+# headless-bootstrap.sh ships as a repo asset, never applied to a target.
+scripts/**
+{{ if eq .profile "server-ops" }}
+# server-ops runs minimal nvim: no LazyVim plugins, no lockfile.
+.config/nvim/lua/plugins/**
+.config/nvim/lazy-lock.json
+{{ end }}
 # SSH config is unmanaged in v1: on Conductor machines ~/.ssh/config is owned by
 # Conductor (Include conductor_config). The private_dot_ssh template is kept for
 # the v2 work-host hook; drop this ignore once work hosts are real on a non-Conductor box.

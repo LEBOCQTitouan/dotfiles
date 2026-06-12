@@ -1,14 +1,23 @@
 {{- $work := promptBoolOnce . "work" "Is this a work machine (EDF)" -}}
 {{- $email := promptStringOnce . "email" "Git email" "lebocq.titouan@gmail.com" -}}
+{{- $profile := promptStringOnce . "profile" "Profile (desktop|server-dev|server-ops)" "desktop" -}}
 {{- $sign := promptBoolOnce . "sign" "Enable 1Password SSH commit signing" true -}}
 {{- $signingkey := "" -}}
 {{- if $sign -}}
 {{-   $signingkey = promptStringOnce . "signingkey" "SSH signing public key (ssh-ed25519 AAAA...)" "" -}}
 {{- end -}}
+{{/* delta = use git-delta; heavy = ship TPM/LazyVim tier. Both are simply
+     "not server-ops" — the two coincide for every valid profile, and any unknown
+     value falls through to the desktop (heavy) path as the spec requires. */}}
+{{- $delta := ne $profile "server-ops" -}}
+{{- $heavy := ne $profile "server-ops" -}}
 [data]
     work = {{ $work }}
     email = {{ $email | quote }}
     name = "titouanlebocq"
+    profile = {{ $profile | quote }}
+    delta = {{ $delta }}
+    heavy = {{ $heavy }}
     sign = {{ $sign }}
     signingkey = {{ $signingkey | quote }}
 [onepassword]

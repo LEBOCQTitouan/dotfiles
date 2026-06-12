@@ -1,0 +1,40 @@
+# Managed by chezmoi — bash fallback for zsh-less boxes. Harmless under zsh login.
+# Interactive guard: do nothing in non-interactive shells.
+case $- in *i*) ;; *) return ;; esac
+
+# History sanity
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoreboth
+shopt -s histappend checkwinsize
+
+# Aliases (guarded; eza falls back to ls)
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --group-directories-first --icons=auto'
+  alias l='eza -lah --git --group-directories-first --icons=auto'
+  alias ll='eza -lh --git --group-directories-first --icons=auto'
+  alias la='eza -lAh --git --group-directories-first --icons=auto'
+else
+  alias l='ls -lah'; alias ll='ls -lh'; alias la='ls -lAh'
+fi
+alias md='mkdir -p'
+alias grep='grep --color=auto'
+
+# bat as man pager if present (batcat covers Debian/Ubuntu)
+BAT=$(command -v bat 2>/dev/null || command -v batcat 2>/dev/null)
+if [ -n "$BAT" ]; then
+  export MANPAGER="sh -c 'col -bx | $BAT -l man -p'" MANROFFOPT="-c"
+  export BAT_THEME="${BAT_THEME:-ansi}"
+fi
+
+# Tool inits if present
+command -v fzf    >/dev/null 2>&1 && eval "$(fzf --bash)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
+command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
+
+# Prompt: starship if available, else a minimal informative PS1
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+else
+  PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '
+fi

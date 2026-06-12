@@ -34,6 +34,7 @@ source ~/.config/tmux/utility.conf
 # Toggle mouse mode with Prefix+m
 bind m set -g mouse \; display-message "Mouse mode: #{?mouse,on,off}"
 
+{{ if .heavy }}
 # ── Plugins (TPM) ───────────────────────────────────────────────────────────
 set -g @plugin 'tmux-plugins/tpm'
 set -g @plugin 'tmux-plugins/tmux-sensible'
@@ -54,3 +55,4 @@ if "test ! -d ~/.config/tmux/plugins/tmux-sensible" \
 
 # Initialize TPM — keep this as the VERY LAST line of tmux.conf
 run '~/.config/tmux/plugins/tpm/tpm'
+{{ end }}
