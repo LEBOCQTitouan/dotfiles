@@ -11,11 +11,39 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply LEBOCQTitouan
 ```
 
 This installs chezmoi, clones this repo, prompts for machine data (`work`,
-`email`), installs packages via `run_once_before_*`, applies the config, and warms
-the completion cache via `run_once_after_*`.
+`email`, `profile`), installs packages via `run_once_before_*`, applies the config,
+and warms the completion cache via `run_once_after_*`.
 
 On macOS the package step uses Homebrew; on Debian/Ubuntu it uses `apt`; on Windows
 it uses `winget` (PowerShell layer).
+
+## Profiles (headless boxes)
+
+`chezmoi init` prompts `Profile (desktop|server-dev|server-ops)`; unknown values
+fall back to the heavy (`desktop`) path. The profile scales how much config lands:
+
+| Profile | Use | nvim | tmux | git |
+| --- | --- | --- | --- | --- |
+| `desktop` | the Mac (default) | full LazyVim | TPM + resurrect | delta + signing |
+| `server-dev` | persistent dev box | full LazyVim | TPM + resurrect | delta, no signing |
+| `server-ops` | persistent ops box | minimal nvim (no plugins) | keybinds, **no TPM** | plain, no delta |
+
+Two helper bools are derived from `profile` in `.chezmoi.toml.tmpl` and gate the
+heavy blocks: `delta` (false only on `server-ops`) and `heavy` (false only on
+`server-ops`). A managed `~/.bashrc` (`dot_bashrc.tmpl`) ships on every profile as a
+fallback for zsh-less boxes.
+
+### Ephemeral containers (no chezmoi)
+
+For a throwaway `docker run` / `kubectl exec` / CI debug shell — bash, often root —
+skip the full clone and drop a sane `~/.bashrc`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/titouanlebocq/dotfiles/main/scripts/headless-bootstrap.sh | sh
+```
+
+No installs, no git clone, idempotent (re-running appends nothing). For persistent
+boxes use chezmoi with `profile = server-dev` or `server-ops` instead.
 
 ## macOS packages (Brewfile)
 

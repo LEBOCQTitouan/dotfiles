@@ -1,0 +1,14 @@
+{{ if eq .profile "server-ops" -}}
+-- Minimal Neovim (server-ops profile): no plugin manager, no LSP/Mason.
+-- Loads only the hand-written config modules + a built-in colorscheme.
+-- lua/plugins/** and lazy-lock.json are excluded via .chezmoiignore for this profile.
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
+
+vim.opt.termguicolors = true -- terminal is already Catppuccin Mocha
+pcall(vim.cmd.colorscheme, "habamax") -- built-in dark scheme; pcall = never error on a bare box
+{{- else -}}
+-- bootstrap lazy.nvim, LazyVim and your plugins
+require("config.lazy")
+{{- end }}

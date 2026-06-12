@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
-{{ if ne .chezmoi.os "windows" -}}
+{{ if and (ne .chezmoi.os "windows") .heavy -}}
 # Install TPM (tmux plugin manager) — Homebrew has no tpm formula, so clone it.
 # The tmux.conf bootstrap block installs the actual plugins on first launch.
+# Gated on .heavy: server-ops runs tmux without plugins (no network dep).
 TPM_DIR="${HOME}/.config/tmux/plugins/tpm"
 if [ ! -d "$TPM_DIR" ]; then
   git clone --depth 1 https://github.com/tmux-plugins/tpm "$TPM_DIR"
