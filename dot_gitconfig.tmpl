@@ -1,8 +1,8 @@
 [user]
     name = {{ .name }}
     email = {{ .email }}
-{{- if .sign }}
-    signingkey = {{ .signingkey }}
+{{- if (get . "sign") }}
+    signingkey = {{ get . "signingkey" }}
 {{- end }}
 [core]
     autocrlf = input
@@ -29,7 +29,7 @@
     unstage = reset HEAD --
     amend = commit --amend --no-edit
     pf = push --force-with-lease
-{{- if .sign }}
+{{- if (get . "sign") }}
 [gpg]
     format = ssh
 [gpg "ssh"]
