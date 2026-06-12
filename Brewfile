@@ -32,3 +32,6 @@ brew "atuin"
 
 # secrets
 cask "1password-cli"
+
+# fonts (Nerd Font for starship/eza/fzf-tab glyphs)
+cask "font-jetbrains-mono-nerd-font"
