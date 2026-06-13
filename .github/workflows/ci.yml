@@ -40,12 +40,18 @@ jobs:
 
       - name: Pre-seed chezmoi data (render templates non-interactively)
         run: |
+          # execute-template bypasses .chezmoi.toml.tmpl, so derived keys
+          # (profile/delta/heavy) must be seeded here by hand; bootstrap's seed
+          # omits them because `chezmoi init` computes them from the template.
           mkdir -p "$HOME/.config/chezmoi"
           cat > "$HOME/.config/chezmoi/chezmoi.toml" <<EOF
           [data]
               work = false
               email = "${CI_EMAIL}"
               name = "titouanlebocq"
+              profile = "desktop"
+              delta = true
+              heavy = true
               sign = false
               signingkey = ""
           EOF
@@ -84,6 +90,8 @@ jobs:
         # place; stylua finds stylua.toml by searching up from each file.
         uses: JohnnyMorganz/stylua-action@v5
         with:
+          # required: the action fetches the stylua release via the GitHub API
+          token: ${{ secrets.GITHUB_TOKEN }}
           version: 2.5.2
           args: --check dot_config/nvim
 
@@ -107,6 +115,7 @@ jobs:
               work = false
               email = "${CI_EMAIL}"
               name = "titouanlebocq"
+              profile = "desktop"
               sign = false
               signingkey = ""
           EOF
